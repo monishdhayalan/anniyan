@@ -1,0 +1,92 @@
+{
+ "wait-plate": {
+  "width": 1920,
+  "height": 1081,
+  "kb": 238
+ },
+ "wait-plate-small": {
+  "width": 480,
+  "height": 270,
+  "kb": 16
+ },
+ "loading-plate": {
+  "width": 1920,
+  "height": 1081,
+  "kb": 276
+ },
+ "loading-plate-small": {
+  "width": 480,
+  "height": 270,
+  "kb": 17
+ },
+ "talk-plate": {
+  "width": 1920,
+  "height": 1081,
+  "kb": 174
+ },
+ "talk-plate-small": {
+  "width": 480,
+  "height": 270,
+  "kb": 14
+ },
+ "hell-realm": {
+  "width": 2563,
+  "height": 1080,
+  "kb": 259
+ },
+ "hell-realm-small": {
+  "width": 480,
+  "height": 202,
+  "kb": 13
+ },
+ "logo": {
+  "width": 1400,
+  "height": 400,
+  "kb": 118
+ },
+ "reaper-buffalo": {
+  "width": 1000,
+  "height": 1070,
+  "kb": 125
+ },
+ "reaper-pointing": {
+  "width": 1000,
+  "height": 1003,
+  "kb": 106
+ },
+ "talkbox-frame": {
+  "width": 1400,
+  "height": 420,
+  "kb": 73
+ },
+ "stone-tablet": {
+  "width": 1591,
+  "height": 890,
+  "kb": 102
+ },
+ "icon-welcome": {
+  "width": 160,
+  "height": 161,
+  "kb": 8
+ },
+ "icon-laws": {
+  "width": 160,
+  "height": 160,
+  "kb": 7
+ },
+ "icon-punishments": {
+  "width": 160,
+  "height": 158,
+  "kb": 8
+ },
+ "icon-complaints": {
+  "width": 160,
+  "height": 160,
+  "kb": 8
+ },
+ "fog": {
+  "width": 1024,
+  "height": 1024,
+  "kb": 12
+ }
+}

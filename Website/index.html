@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#041007" />
+    <meta name="description" content="ANNIYAN.COM: a fantasy court beneath the ruins, where the Reaper hears every complaint and passes judgement." />
+    <title>ANNIYAN.COM</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/assets/wait-plate.webp" />
+    <link rel="preload" as="image" href="/assets/reaper-buffalo.webp" />
+    <link rel="preload" as="image" href="/assets/logo.webp" />
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"></div>
+
+    <div class="stage" id="stage">
+      <!-- 1. Wait screen: waits for the first click -->
+      <section class="screen screen-wait is-active" data-screen="wait" aria-labelledby="wait-title">
+        <h1 id="wait-title" class="visually-hidden">ANNIYAN.COM</h1>
+        <div class="layer wait-plate plate" style="background-image:url(/assets/wait-plate.webp)"></div>
+        <div class="layer void-fog void-fog--wait" aria-hidden="true"><i></i><i></i></div>
+        <div class="wait-rider" aria-hidden="true">
+          <img src="/assets/reaper-buffalo.webp" alt="" draggable="false" />
+          <span class="glow glow-orb"></span>
+          <span class="glow glow-buffalo-eye"></span>
+        </div>
+        <img class="wait-logo logo-img" src="/assets/logo.webp" alt="ANNIYAN.COM" draggable="false" />
+        <button class="wait-enter" type="button" data-action="enter">
+          <span class="wait-enter__text" data-i18n="wait.enter"></span>
+          <span class="wait-enter__hint" data-i18n="wait.hint"></span>
+        </button>
+      </section>
+
+      <!-- 2. Loading screen: always shown 2.5 s, preloads the rest meanwhile -->
+      <section class="screen screen-loading" data-screen="loading" aria-labelledby="loading-title" hidden>
+        <div class="layer plate" style="background-image:url(/assets/loading-plate.webp)"></div>
+        <div class="layer void-fog void-fog--loading" aria-hidden="true"><i></i><i></i></div>
+        <img class="plaque-logo plaque-logo--loading logo-img" src="/assets/logo.webp" alt="ANNIYAN.COM" draggable="false" />
+        <div class="loader" role="progressbar" aria-labelledby="loading-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <svg class="loader__ring" viewBox="0 0 400 400" aria-hidden="true">
+            <circle class="loader__track" cx="200" cy="200" r="186" />
+            <circle class="loader__arc" cx="200" cy="200" r="186" pathLength="100" />
+          </svg>
+          <svg class="loader__symbol" viewBox="0 0 400 400" aria-hidden="true">
+            <circle class="draw" cx="200" cy="200" r="150" pathLength="1" />
+            <path class="draw" pathLength="1" d="M200 96c-20 2-34 24-36 52-2 14-10 22-12 38-4 30 0 62-6 94-4 24-14 46-22 64h150c-10-22-16-44-18-70-2-30 4-58-2-86-2-14-10-22-14-34-6-34-18-56-40-58z" />
+            <path class="draw" pathLength="1" d="M194 126c-8 6-10 20-6 30 6 8 20 8 26 0 4-12 0-24-8-30-4-2-8-2-12 0z" />
+            <path class="draw" pathLength="1" d="M252 182c8 4 16 6 22 2" />
+            <path class="draw" pathLength="1" d="M296 92 176 362" />
+            <path class="draw" pathLength="1" d="M296 92c-44-40-130-46-190 4 58-20 128-16 182 20z" />
+          </svg>
+        </div>
+        <p class="loading-text">
+          <span id="loading-title" class="loading-text__title" data-i18n="loading.title"></span>
+          <span class="loading-text__line" aria-hidden="true"></span>
+        </p>
+      </section>
+
+      <!-- 3. Talking interface -->
+      <section class="screen screen-talk" data-screen="talk" aria-labelledby="talk-heading" hidden>
+        <div class="layer plate talk-plate" style="background-image:url(/assets/talk-plate.webp)"></div>
+        <div class="layer plate talk-plate-glow" style="background-image:url(/assets/talk-plate.webp)" aria-hidden="true"></div>
+        <div class="layer void-fog void-fog--talk" aria-hidden="true"><i></i><i></i></div>
+        <img class="plaque-logo plaque-logo--talk logo-img" src="/assets/logo.webp" alt="ANNIYAN.COM" draggable="false" />
+        <div class="band" aria-hidden="true"><span class="band__line band__line--top"></span><span class="band__line band__line--bottom"></span></div>
+        <h2 id="talk-heading" class="talk-heading" data-i18n="talk.heading"></h2>
+
+        <div class="talk-reaper" aria-hidden="true">
+          <img src="/assets/reaper-pointing.webp" alt="" draggable="false" />
+          <span class="glow glow-socket glow-socket--l"></span>
+          <span class="glow glow-socket glow-socket--r"></span>
+        </div>
+        <p class="reaper-says" aria-live="polite"><span class="reaper-says__text"></span><span class="caret" aria-hidden="true"></span></p>
+
+        <form class="talkbox" novalidate>
+          <img class="talkbox__frame" src="/assets/talkbox-frame.webp" alt="" draggable="false" />
+          <span class="talkbox__tab" data-i18n="talk.box"></span>
+          <div class="talkbox__inner">
+            <div class="field field--who">
+              <label for="who" data-i18n="talk.who"></label>
+              <input id="who" name="who" type="text" maxlength="80" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:talk.whoPlaceholder" />
+            </div>
+            <div class="field field--what">
+              <label for="what" class="visually-hidden" data-i18n="talk.what"></label>
+              <textarea id="what" name="what" maxlength="1200" data-i18n-attr="placeholder:talk.whatPlaceholder"></textarea>
+            </div>
+          </div>
+          <p class="talkbox__error" role="alert"></p>
+          <button class="stone-button talkbox__submit" type="submit"><span data-i18n="talk.submit"></span></button>
+        </form>
+      </section>
+
+      <!-- 4. Hell realm: the verdict -->
+      <section class="screen screen-verdict" data-screen="verdict" aria-labelledby="verdict-title" hidden>
+        <div class="hell">
+          <div class="hell__bg" style="background-image:url(/assets/hell-realm.webp)">
+            <span class="glow glow-idol-eye glow-idol-eye--l"></span>
+            <span class="glow glow-idol-eye glow-idol-eye--r"></span>
+          </div>
+        </div>
+        <div class="layer hell-fog" aria-hidden="true"><i></i><i></i></div>
+        <div class="layer bats" aria-hidden="true"></div>
+        <p class="judging" data-i18n="verdict.judging"></p>
+        <article class="tablet verdict">
+          <div class="tablet__body">
+            <h2 id="verdict-title" class="tablet__title" data-i18n="verdict.title"></h2>
+            <p class="verdict__case"><span data-i18n="verdict.case"></span> <b class="verdict__case-no"></b></p>
+            <dl class="verdict__facts">
+              <div><dt data-i18n="verdict.accused"></dt><dd class="verdict__accused"></dd></div>
+              <div><dt data-i18n="verdict.crime"></dt><dd class="verdict__crime"></dd></div>
+            </dl>
+            <p class="verdict__sentence-label" data-i18n="verdict.sentence"></p>
+            <p class="verdict__sentence"><span class="verdict__name"></span><span class="verdict__name-alt"></span></p>
+            <p class="verdict__torment"></p>
+            <p class="verdict__sealed" data-i18n="verdict.sealed"></p>
+            <div class="tablet__actions">
+              <button class="stone-button" type="button" data-action="again"><span data-i18n="verdict.again"></span></button>
+              <button class="stone-button stone-button--quiet" type="button" data-panel="punishments"><span data-i18n="verdict.all"></span></button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Side navigation, shared by the loading and talking screens -->
+      <nav class="court-nav" data-i18n-attr="aria-label:nav.label" hidden>
+        <ul>
+          <li><button type="button" data-panel="welcome"><img src="/assets/icon-welcome.webp" alt="" /><span data-i18n="nav.welcome"></span></button></li>
+          <li><button type="button" data-panel="laws"><img src="/assets/icon-laws.webp" alt="" /><span data-i18n="nav.laws"></span></button></li>
+          <li><button type="button" data-panel="punishments"><img src="/assets/icon-punishments.webp" alt="" /><span data-i18n="nav.punishments"></span></button></li>
+          <li><button type="button" data-panel="complaints"><img src="/assets/icon-complaints.webp" alt="" /><span data-i18n="nav.complaints"></span></button></li>
+        </ul>
+      </nav>
+
+      <!-- Side pages open as a stone tablet over the court -->
+      <div class="panel-layer" hidden>
+        <div class="panel-scrim" data-action="close-panel"></div>
+        <article class="tablet panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+          <button class="panel__close" type="button" data-action="close-panel" data-i18n-attr="aria-label:panel.close"><span aria-hidden="true">✕</span></button>
+          <div class="tablet__body panel__body"></div>
+        </article>
+      </div>
+
+      <div class="flash" aria-hidden="true"></div>
+      <div class="shockwave" aria-hidden="true"></div>
+    </div>
+
+    <canvas class="embers" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <div class="corner-controls">
+      <button class="corner-button" type="button" data-action="lang" data-i18n-attr="aria-label:lang.switchLabel"><span data-i18n="lang.switch"></span></button>
+      <button class="corner-button corner-button--sound" type="button" data-action="sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z" /><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" /><path class="mute" d="M16 9l5 6M21 9l-5 6" /></svg>
+        <span class="visually-hidden sound-label"></span>
+      </button>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
