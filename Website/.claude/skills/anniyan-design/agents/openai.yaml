@@ -1,0 +1,4 @@
+interface:
+  display_name: "ANNIYAN Design"
+  short_description: "Faithful ANNIYAN.COM dark-fantasy visual concepts"
+  default_prompt: "Use $anniyan-design to create a faithful ANNIYAN.COM visual concept from the local reference assets."
