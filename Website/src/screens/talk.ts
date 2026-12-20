@@ -1,10 +1,11 @@
 import { gsap } from 'gsap';
-import { go, register } from '../router';
+import { go, lockNav, register } from '../router';
 import { setBackdrop } from '../stage';
 import { getLang, onLangChange, t } from '../i18n/i18n';
+import type { StringKey } from '../i18n/strings';
 import { impact, tick, whoosh } from '../fx/audio';
 import { emberBurst, setEmbers } from '../fx/embers';
-import { flash, onPointer, reducedMotion, shake, splitChars, typewriter } from '../fx/motion';
+import { cancelTypewriter, flash, onPointer, reducedMotion, shake, splitChars, typewriter } from '../fx/motion';
 import { complaints } from '../api/complaints';
 import { judge } from '../judge';
 import type { VerdictData } from './verdict';
@@ -29,6 +30,7 @@ const navItems = Array.from(document.querySelectorAll<HTMLElement>('.court-nav l
 let loops: gsap.core.Animation[] = [];
 let stopPointer: (() => void) | null = null;
 let busy = false;
+let errorKey: StringKey | null = null;
 
 function socketLevel(): number {
   const len = who.value.length + what.value.length;
@@ -36,6 +38,7 @@ function socketLevel(): number {
 }
 
 function idle(): void {
+  if (reducedMotion) return;
   loops.push(
     gsap.to(reaper, { scale: 1.012, y: -5, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
     // every few seconds the Reaper jabs his finger at the viewer
@@ -78,11 +81,19 @@ function onType(): void {
   gsap.killTweensOf(plateGlow);
   gsap.fromTo(plateGlow, { opacity: 0.38 }, { opacity: 0, duration: 1.4, ease: 'power2.out' });
   gsap.to(sockets, { opacity: socketLevel(), duration: 0.3 });
-  if (error.textContent) error.textContent = '';
+  if (errorKey) clearError();
 }
 
-function invalid(message: string, field: HTMLElement): void {
-  error.textContent = message;
+function clearError(): void {
+  errorKey = null;
+  error.textContent = '';
+  [who, what].forEach((f) => f.removeAttribute('aria-invalid'));
+}
+
+function invalid(key: StringKey, field: HTMLInputElement | HTMLTextAreaElement): void {
+  errorKey = key;
+  error.textContent = t(key);
+  field.setAttribute('aria-invalid', 'true');
   gsap.fromTo(error, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.3 });
   shake(form, 10, 0.4);
   field.focus({ preventScroll: true });
@@ -93,11 +104,12 @@ async function onSubmit(e: SubmitEvent): Promise<void> {
   if (busy) return;
   const accused = who.value.trim();
   const crime = what.value.trim();
-  if (accused.length < 2) return invalid(t('talk.needWho'), who);
-  if (crime.length < 10) return invalid(t('talk.needWhat'), what);
+  if (accused.length < 2) return invalid('talk.needWho', who);
+  if (crime.length < 10) return invalid('talk.needWhat', what);
 
   busy = true;
   submit.disabled = true;
+  lockNav(true);
   const punishment = judge(accused, crime);
   const saved = await complaints.add({ accused, crime, punishmentId: punishment.id, lang: getLang() });
   const data: VerdictData = { complaint: saved, punishment };
@@ -114,7 +126,7 @@ async function onSubmit(e: SubmitEvent): Promise<void> {
     .to(reaper, { scale: 1.14, duration: 0.25, ease: 'power3.out' }, 0)
     .to([who, what], { color: 'rgba(157,255,166,0)', textShadow: '0 0 30px #9dffa6', y: -24, duration: 0.8, ease: 'power2.in' }, 0.1)
     .add(() => whoosh(1.6), 0.5)
-    .to(screen, { scale: 1.6, filter: 'blur(12px) brightness(2.2)', transformOrigin: '50% 60%', duration: 1.1, ease: 'power3.in' }, 0.6)
+    .to(screen, reducedMotion ? { opacity: 0.4, duration: 0.6 } : { scale: 1.6, filter: 'blur(12px) brightness(2.2)', transformOrigin: '50% 60%', duration: 1.1, ease: 'power3.in' }, 0.6)
     .add(() => flash(1, { x: 960, y: 620 }, 1), 1.45)
     .to(screen, { opacity: 0, duration: 0.25 }, 1.5);
 }
@@ -130,7 +142,7 @@ register('talk', {
     const fresh = (data as { reset?: boolean } | undefined)?.reset;
     if (fresh) {
       form.reset();
-      error.textContent = '';
+      clearError();
     }
     intro();
   },
@@ -155,8 +167,11 @@ who.addEventListener('keydown', (e) => {
 
 onLangChange(() => {
   splitChars(heading);
-  if (says.textContent) says.textContent = t('talk.reaper');
-  if (error.textContent) error.textContent = '';
+  if (says.textContent) {
+    cancelTypewriter(says);
+    says.textContent = t('talk.reaper');
+  }
+  if (errorKey) error.textContent = t(errorKey);
 });
 
 export function focusTalkbox(): void {

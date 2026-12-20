@@ -117,14 +117,23 @@ async function render(name: PanelName): Promise<void> {
       );
     }
     const actions = el('div', { className: 'tablet__actions' }, stoneButton(t('complaints.new'), startComplaint));
-    if (list.length)
-      actions.append(
-        stoneButton(t('complaints.clear'), async () => {
-          if (!window.confirm(t('complaints.clearConfirm'))) return;
-          await complaints.clear();
-          void render('complaints');
-        }, true),
-      );
+    if (list.length) {
+      // two steps, in the court's own stone: the first press asks, the second erases
+      const erase = stoneButton(t('complaints.clear'), async () => {
+        if (erase.dataset.armed !== 'true') {
+          erase.dataset.armed = 'true';
+          erase.firstElementChild!.textContent = t('complaints.clearConfirm');
+          note.textContent = t('complaints.clearWarn');
+          return;
+        }
+        await complaints.clear();
+        await render('complaints');
+        closeBtn.focus({ preventScroll: true });
+      }, true);
+      const note = el('p', { className: 'panel__note', role: 'status' } as Partial<HTMLParagraphElement>);
+      actions.append(erase);
+      nodes.push(note);
+    }
     nodes.push(actions);
   }
   if (open !== name) return; // a different panel was opened meanwhile
@@ -144,6 +153,7 @@ export async function openPanel(name: PanelName, from?: HTMLElement): Promise<vo
   await render(name);
   if (open !== name) return;
   layer.hidden = false;
+  setBackgroundInert(true);
   tick(0.6);
   if (!wasOpen) {
     whoosh(0.7);
@@ -170,8 +180,15 @@ export function closePanel(): void {
       if (!open) layer.hidden = true;
     },
   });
-  opener?.focus({ preventScroll: true });
+  setBackgroundInert(false);
+  // give focus back to what opened the panel, unless that is no longer on screen
+  if (opener && opener.isConnected && opener.getClientRects().length && !opener.closest('[hidden], [inert]')) opener.focus({ preventScroll: true });
   opener = null;
+}
+
+/** While a panel is open, nothing behind it can be reached (the corner controls stay usable). */
+function setBackgroundInert(on: boolean): void {
+  document.querySelectorAll<HTMLElement>('.stage > .screen, .stage > .court-nav').forEach((el) => (el.inert = on));
 }
 
 export function initPanels(): void {
@@ -201,4 +218,6 @@ export function initPanels(): void {
   onLangChange(() => {
     if (open) void render(open);
   });
+  // a screen change (a transition finishing, the gate) closes any open panel
+  document.addEventListener('screenchange', () => closePanel());
 }

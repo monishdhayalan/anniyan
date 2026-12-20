@@ -14,7 +14,7 @@ npm run build    # production files in dist/
 ## The four screens
 
 1. **Wait** (`src/screens/wait.ts`): the Reaper on his buffalo above the logo; waits for a click.
-2. **Loading** (`src/screens/loading.ts`): always at least 2.5 s (`MIN_LOADING_MS`), preloads the rest meanwhile.
+2. **Loading** (`src/screens/loading.ts`): always 2-3 s (`MIN_LOADING_MS`), preloads the rest meanwhile.
 3. **Talk** (`src/screens/talk.ts`): the talk box, with the four chambers on the side.
 4. **Verdict** (`src/screens/verdict.ts`): the hell realm; the idol wakes and the tablet gives the sentence.
 

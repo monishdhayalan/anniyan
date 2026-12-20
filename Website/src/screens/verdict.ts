@@ -5,7 +5,7 @@ import { getLang, onLangChange } from '../i18n/i18n';
 import { bell, impact, thunder } from '../fx/audio';
 import { setEmbers } from '../fx/embers';
 import { batSwarm, startWanderingBats, stopWanderingBats } from '../fx/bats';
-import { flash, onPointer, reducedMotion, shake, typewriter } from '../fx/motion';
+import { cancelTypewriter, flash, onPointer, reducedMotion, shake, typewriter } from '../fx/motion';
 import type { Complaint } from '../api/complaints';
 import type { Punishment } from '../data/court';
 
@@ -40,6 +40,7 @@ let current: VerdictData | null = null;
 let loops: gsap.core.Animation[] = [];
 let stopPointer: (() => void) | null = null;
 let main: gsap.core.Timeline | null = null;
+let leaving = false;
 
 function fill(d: VerdictData, typed: boolean): void {
   const lang = getLang();
@@ -49,7 +50,10 @@ function fill(d: VerdictData, typed: boolean): void {
   parts.crime.textContent = d.complaint.crime;
   parts.name.textContent = d.punishment.name[lang];
   parts.nameAlt.textContent = d.punishment.name[other];
-  if (!typed) parts.torment.textContent = d.punishment.torment[lang];
+  if (!typed) {
+    cancelTypewriter(parts.torment);
+    parts.torment.textContent = d.punishment.torment[lang];
+  }
 }
 
 /** The idol sits at the middle of the realm image, its eyes about a fifth of the way down. */
@@ -61,7 +65,8 @@ function run(d: VerdictData): void {
   fill(d, true);
   parts.torment.textContent = '';
   const seq = [parts.title, parts.caseLine, parts.facts, parts.label];
-  gsap.set([...seq, parts.sentence, parts.torment, parts.sealed, parts.actions], { opacity: 0 });
+  gsap.set([...seq, parts.sentence, parts.torment, parts.sealed], { opacity: 0 });
+  gsap.set(parts.actions, { autoAlpha: 0 });
   gsap.set(tablet, { opacity: 0 });
   gsap.set(eyes, { opacity: 0, scale: 0.4 });
 
@@ -69,7 +74,7 @@ function run(d: VerdictData): void {
   main
     .fromTo(bg, { scale: 1.7, filter: 'blur(16px) brightness(2.4)' }, { scale: 1.08, filter: 'blur(0px) brightness(1)', duration: 2.4 }, 0)
     .fromTo(fog, { opacity: 0 }, { opacity: 1, duration: 2 }, 0.4)
-    .add(() => startWanderingBats(7), 0.8)
+    .add(() => !reducedMotion && startWanderingBats(7), 0.8)
     .fromTo(judging, { opacity: 0, letterSpacing: '0.6em' }, { opacity: 1, letterSpacing: getLang() === 'ta' ? '0.04em' : '0.2em', duration: 1 }, 0.7)
     .add(() => {
       thunder();
@@ -99,8 +104,9 @@ function run(d: VerdictData): void {
     .set(parts.torment, { opacity: 1 }, 5.1)
     .add(() => void typewriter(parts.torment, d.punishment.torment[getLang()], 0.022), 5.1)
     .fromTo(parts.sealed, { opacity: 0 }, { opacity: 1, duration: 0.8 }, 6.6)
-    .fromTo(parts.actions, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6 }, 6.9)
+    .fromTo(parts.actions, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 6.9)
     .add(() => {
+      if (reducedMotion) return;
       loops.push(
         gsap.to(bg, { scale: 1.13, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
         gsap.to(eyes, { opacity: 0.55, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
@@ -122,6 +128,7 @@ function run(d: VerdictData): void {
 
 register('verdict', {
   enter(data) {
+    leaving = false;
     current = data as VerdictData;
     gsap.set(screen, { opacity: 1 });
     setBackdrop('/assets/hell-realm-small.webp');
@@ -139,6 +146,8 @@ register('verdict', {
 });
 
 tablet.querySelector('[data-action="again"]')!.addEventListener('click', () => {
+  if (leaving) return;
+  leaving = true;
   gsap.to(screen, { opacity: 0, duration: 0.6, onComplete: () => go('talk', { reset: true }) });
 });
 

@@ -28,6 +28,11 @@ export function splitChars(el: HTMLElement): HTMLElement[] {
 
 let typeToken = 0;
 
+/** Stop a typewriter that is writing into el (for instance when the language changes). */
+export function cancelTypewriter(el: HTMLElement): void {
+  (el as HTMLElement & { _tw?: number })._tw = ++typeToken;
+}
+
 /** Type text into el character by character; a newer call cancels an older one on the same el. */
 export function typewriter(el: HTMLElement, text: string, perChar = 0.035, sound = false): Promise<void> {
   const token = ++typeToken;
@@ -65,6 +70,7 @@ export function shake(el: Element, strength = 14, duration = 0.5): void {
 
 /** Light flash over the stage, optionally centred on a stage point. */
 export function flash(peak = 0.9, at?: { x: number; y: number }, duration = 0.7): void {
+  if (reducedMotion) peak = Math.min(peak, 0.25); // a soft glow instead of a strobe
   const el = document.querySelector<HTMLElement>('.flash')!;
   if (at) {
     el.style.setProperty('--fx', `${at.x}px`);
@@ -78,6 +84,7 @@ export function flash(peak = 0.9, at?: { x: number; y: number }, duration = 0.7)
 
 /** Expanding ring of green light from a stage point. */
 export function shockwave(x: number, y: number): void {
+  if (reducedMotion) return;
   const el = document.querySelector<HTMLElement>('.shockwave')!;
   gsap.fromTo(
     el,

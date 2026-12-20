@@ -4,9 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#041007" />
-    <meta name="description" content="ANNIYAN.COM: a fantasy court beneath the ruins, where the Reaper hears every complaint and passes judgement." />
+    <meta name="description" data-i18n-attr="content:meta.description" content="ANNIYAN.COM: a fantasy court beneath the ruins, where the Reaper hears every complaint and passes judgement." />
     <title>ANNIYAN.COM</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/assets/wait-plate.webp" />
     <link rel="preload" as="image" href="/assets/reaper-buffalo.webp" />
     <link rel="preload" as="image" href="/assets/logo.webp" />
@@ -23,7 +24,6 @@
         <div class="wait-rider" aria-hidden="true">
           <img src="/assets/reaper-buffalo.webp" alt="" draggable="false" />
           <span class="glow glow-orb"></span>
-          <span class="glow glow-buffalo-eye"></span>
         </div>
         <img class="wait-logo logo-img" src="/assets/logo.webp" alt="ANNIYAN.COM" draggable="false" />
         <button class="wait-enter" type="button" data-action="enter">
@@ -79,14 +79,14 @@
           <div class="talkbox__inner">
             <div class="field field--who">
               <label for="who" data-i18n="talk.who"></label>
-              <input id="who" name="who" type="text" maxlength="80" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:talk.whoPlaceholder" />
+              <input id="who" name="who" type="text" aria-describedby="talk-error" maxlength="80" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:talk.whoPlaceholder" />
             </div>
             <div class="field field--what">
               <label for="what" class="visually-hidden" data-i18n="talk.what"></label>
-              <textarea id="what" name="what" maxlength="1200" data-i18n-attr="placeholder:talk.whatPlaceholder"></textarea>
+              <textarea id="what" name="what" aria-describedby="talk-error" maxlength="1200" data-i18n-attr="placeholder:talk.whatPlaceholder"></textarea>
             </div>
           </div>
-          <p class="talkbox__error" role="alert"></p>
+          <p id="talk-error" class="talkbox__error" role="alert"></p>
           <button class="stone-button talkbox__submit" type="submit"><span data-i18n="talk.submit"></span></button>
         </form>
       </section>
@@ -149,7 +149,7 @@
     <div class="vignette" aria-hidden="true"></div>
 
     <div class="corner-controls">
-      <button class="corner-button" type="button" data-action="lang" data-i18n-attr="aria-label:lang.switchLabel"><span data-i18n="lang.switch"></span></button>
+      <button class="corner-button" type="button" data-action="lang"><span data-i18n="lang.switch"></span></button>
       <button class="corner-button corner-button--sound" type="button" data-action="sound" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z" /><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" /><path class="mute" d="M16 9l5 6M21 9l-5 6" /></svg>
         <span class="visually-hidden sound-label"></span>

@@ -6,8 +6,11 @@ import { whoosh } from '../fx/audio';
 import { emberBurst, setEmbers } from '../fx/embers';
 import { flash, reducedMotion } from '../fx/motion';
 
-/** The loading screen always shows for this long, even when everything is already cached. */
-export const MIN_LOADING_MS = 2500;
+/** The loading screen always holds for this long, even when everything is already cached;
+ *  with its ~0.75 s exit the whole screen lasts about 2.7 s. */
+export const MIN_LOADING_MS = 2000;
+/** Never wait longer than this for slow images: the next screen streams them in. */
+const MAX_PRELOAD_MS = 2200;
 
 const screen = document.querySelector<HTMLElement>('.screen-loading')!;
 const plate = screen.querySelector<HTMLElement>('.plate')!;
@@ -52,14 +55,15 @@ register('loading', {
     setEmbers(45);
     gsap.set(screen, { opacity: 1 });
 
-    const lines = t('loading.lines').split('|');
+    // read the lines on every tick so a language switch shows at once
     let i = 0;
-    line.textContent = lines[0];
+    line.textContent = t('loading.lines').split('|')[0];
     lineTimer = window.setInterval(() => {
+      const lines = t('loading.lines').split('|');
       i = (i + 1) % lines.length;
       gsap.fromTo(line, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3 });
       line.textContent = lines[i];
-    }, 620);
+    }, 560);
 
     const progress = { p: 0 };
     const seconds = MIN_LOADING_MS / 1000;
@@ -84,16 +88,16 @@ register('loading', {
         0,
       );
 
-    const minTime = new Promise((r) => setTimeout(r, MIN_LOADING_MS));
-    Promise.all([minTime, preload()]).then(() => {
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    Promise.all([wait(MIN_LOADING_MS), Promise.race([preload(), wait(MAX_PRELOAD_MS)])]).then(() => {
       clearInterval(lineTimer);
       whoosh(1);
       const r = loader.getBoundingClientRect();
       emberBurst(r.left + r.width / 2, r.top + r.height / 2, 120);
       flash(0.7, { x: 976, y: 568 });
       gsap.timeline({ onComplete: () => go('talk', { from: 'loading' }) })
-        .to(symbol, { filter: 'drop-shadow(0 0 30px #9dffa6) brightness(2)', duration: 0.25 })
-        .to(loader, { scale: reducedMotion ? 1 : 1.6, opacity: 0, duration: 0.55, ease: 'power2.in' })
+        .to(symbol, { filter: 'drop-shadow(0 0 30px #9dffa6) brightness(2)', duration: 0.2 })
+        .to(loader, { scale: reducedMotion ? 1 : 1.6, opacity: 0, duration: 0.5, ease: 'power2.in' })
         .to([plaque, text], { opacity: 0, duration: 0.4 }, '<')
         .to(plate, { opacity: 0, scale: 1.1, duration: 0.5 }, '<0.1');
     });

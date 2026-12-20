@@ -18,6 +18,7 @@ let leaving = false;
 let firstVisit = true;
 
 function idle(): void {
+  if (reducedMotion) return;
   loops.push(
     gsap.to(rider, { y: '-=16', rotation: 0.8, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
     gsap.to(enter, { y: 6, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
@@ -51,18 +52,18 @@ function intro(): void {
   firstVisit = false;
 }
 
-function leave(e?: PointerEvent | KeyboardEvent): void {
+function leave(e?: MouseEvent): void {
   if (leaving) return;
   leaving = true;
   startAudio();
   impact(1);
   whoosh(1.4);
 
-  const at = e && 'clientX' in e ? toStage(e.clientX, e.clientY) : { x: 960, y: 640 };
+  const at = e ? toStage(e.clientX, e.clientY) : { x: screen.clientWidth / 2, y: screen.clientHeight * 0.6 };
   shockwave(at.x, at.y);
   flash(0.85, at);
-  if (e && 'clientX' in e) emberBurst(e.clientX, e.clientY, 140);
-  else emberBurst(undefined, undefined, 140);
+  if (e) emberBurst(e.clientX, e.clientY, 140);
+  else emberBurst(window.innerWidth / 2, window.innerHeight * 0.6, 140);
 
   loops.forEach((l) => l.kill());
   gsap.timeline({ onComplete: () => go('loading') })
@@ -91,12 +92,6 @@ register('wait', {
   },
 });
 
-screen.addEventListener('pointerup', (e) => {
-  if (e.button === 0) leave(e);
-});
-enter.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault();
-    leave(e);
-  }
-});
+// One click handler covers the mouse, touch, the keyboard on the button and screen readers.
+// A keyboard or assistive click has detail 0 and no real position: burst from the centre then.
+screen.addEventListener('click', (e) => leave(e.detail === 0 ? undefined : e));

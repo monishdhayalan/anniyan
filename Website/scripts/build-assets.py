@@ -138,5 +138,25 @@ if img:
         bat = crop_to_content(img.crop((x0, 0, x1, img.height)), pad=2)
         save(fit(bat, width=min(160, bat.width)), f"bat-{i}", 86)
 
+# Stone tile for buttons and small controls: a patch of the carved wall from the wait plate.
+img = load("wait-plate.png")
+if img:
+    tile = img.convert("RGB").crop((24, 420, 280, 676)).resize((256, 256), Image.LANCZOS)
+    save(tile, "stone-tile", 80)
+
+# Favicon: the circular N emblem cut from the supplied wordmark, never redrawn.
+logo = OUT / "logo.webp"
+if logo.exists():
+    mark = Image.open(logo).convert("RGBA")
+    w, h = mark.size
+    side = int(h * 0.80)
+    box = (int(w * 0.615), int(h * 0.08), int(w * 0.615) + side, int(h * 0.08) + side)
+    icon = mark.crop(box)
+    bg = Image.new("RGBA", icon.size, (2, 8, 3, 255))
+    bg.alpha_composite(icon)
+    bg.resize((180, 180), Image.LANCZOS).save(ROOT / "public" / "apple-touch-icon.png")
+    bg.resize((64, 64), Image.LANCZOS).save(ROOT / "public" / "favicon.png")
+    print("  favicon.png, apple-touch-icon.png from the logo emblem")
+
 (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
 print(f"wrote {len(manifest)} assets to {OUT}")

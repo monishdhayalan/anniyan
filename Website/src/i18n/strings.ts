@@ -6,9 +6,8 @@ export type Lang = 'en' | 'ta';
 export const strings = {
   en: {
     'lang.switch': 'தமிழ்',
-    'lang.switchLabel': 'Switch to Tamil',
-    'sound.on': 'Sound on',
-    'sound.off': 'Sound off',
+    'meta.description': 'ANNIYAN.COM: a fantasy court beneath the ruins, where the Reaper hears every complaint and passes judgement.',
+    'sound.label': 'Sound',
 
     'wait.enter': 'Touch the stone to enter the court',
     'wait.hint': 'The Reaper is listening',
@@ -51,7 +50,7 @@ export const strings = {
     'welcome.how3': 'Deliver it to judgement and witness the sentence in the realm below.',
     'welcome.note': 'This is a fantasy court. No real person is judged or harmed, and complaints stay in this browser.',
     'welcome.gate': 'Return to the gate',
-    'welcome.start': 'Make a complaint',
+    'welcome.start': 'File a complaint',
 
     'laws.title': 'Vithera Needhi: the laws of judgement',
     'laws.intro': 'The Reaper judges by an old code. These are its laws, carved into the walls of the court.',
@@ -65,14 +64,14 @@ export const strings = {
     'complaints.empty': 'No complaint has been filed yet. The court waits.',
     'complaints.new': 'File a complaint',
     'complaints.clear': 'Erase the records',
-    'complaints.clearConfirm': 'Erase every complaint filed from this browser? This cannot be undone.',
+    'complaints.clearConfirm': 'Yes, erase them all',
+    'complaints.clearWarn': 'Every complaint filed from this browser will be erased. This cannot be undone.',
   },
 
   ta: {
     'lang.switch': 'English',
-    'lang.switchLabel': 'ஆங்கிலத்திற்கு மாற்று',
-    'sound.on': 'ஒலி இயக்கத்தில்',
-    'sound.off': 'ஒலி அணைப்பில்',
+    'meta.description': 'ANNIYAN.COM: இடிபாடுகளுக்குக் கீழே ஒரு கற்பனை நீதிமன்றம்; காலன் ஒவ்வொரு புகாரையும் கேட்டுத் தீர்ப்பு வழங்குகிறான்.',
+    'sound.label': 'ஒலி',
 
     'wait.enter': 'நீதிமன்றத்தில் நுழைய கல்லைத் தொடுங்கள்',
     'wait.hint': 'எமன் கேட்டுக்கொண்டிருக்கிறான்',
@@ -129,7 +128,8 @@ export const strings = {
     'complaints.empty': 'இதுவரை எந்தப் புகாரும் அளிக்கப்படவில்லை. நீதிமன்றம் காத்திருக்கிறது.',
     'complaints.new': 'புகார் அளி',
     'complaints.clear': 'பதிவுகளை அழி',
-    'complaints.clearConfirm': 'இந்த உலாவியிலிருந்து அளித்த அனைத்து புகார்களையும் அழிக்கவா? இதைத் திரும்பப் பெற முடியாது.',
+    'complaints.clearConfirm': 'ஆம், அனைத்தையும் அழி',
+    'complaints.clearWarn': 'இந்த உலாவியிலிருந்து அளித்த அனைத்து புகார்களும் அழிக்கப்படும். இதைத் திரும்பப் பெற முடியாது.',
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

@@ -29,9 +29,13 @@ const soundBtn = document.querySelector<HTMLButtonElement>('[data-action="sound"
 const soundLabel = soundBtn.querySelector<HTMLElement>('.sound-label')!;
 
 function syncSound(): void {
-  const on = isSoundOn();
-  soundBtn.setAttribute('aria-pressed', String(on));
-  soundLabel.textContent = t(on ? 'sound.on' : 'sound.off');
+  soundBtn.setAttribute('aria-pressed', String(isSoundOn()));
+  soundLabel.textContent = t('sound.label');
+}
+
+// the language button's name is its visible word, marked with that word's language
+function syncLangButton(): void {
+  langBtn.querySelector('span')!.lang = getLang() === 'en' ? 'ta' : 'en';
 }
 
 langBtn.addEventListener('click', () => setLang(getLang() === 'en' ? 'ta' : 'en'));
@@ -41,7 +45,9 @@ soundBtn.addEventListener('click', () => {
 });
 onSoundChange(syncSound);
 onLangChange(syncSound);
+onLangChange(syncLangButton);
 syncSound();
+syncLangButton();
 
 // Development only: open a screen directly with #loading or #talk in the address.
 const jump = import.meta.env.DEV ? location.hash.slice(1) : '';

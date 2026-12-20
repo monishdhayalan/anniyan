@@ -88,5 +88,10 @@
   "width": 1024,
   "height": 1024,
   "kb": 12
+ },
+ "stone-tile": {
+  "width": 256,
+  "height": 256,
+  "kb": 10
  }
 }
