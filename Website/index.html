@@ -114,8 +114,11 @@
             <p class="verdict__sentence"><span class="verdict__name"></span><span class="verdict__name-alt"></span></p>
             <p class="verdict__torment"></p>
             <p class="verdict__sealed" data-i18n="verdict.sealed"></p>
+            <p class="visually-hidden" role="status" data-share-status></p>
+            <p id="share-hint" class="visually-hidden" data-i18n="verdict.shareHint"></p>
             <div class="tablet__actions">
-              <button class="stone-button" type="button" data-action="again"><span data-i18n="verdict.again"></span></button>
+              <button class="stone-button" type="button" data-action="share" aria-describedby="share-hint"><span></span></button>
+              <button class="stone-button stone-button--quiet" type="button" data-action="again"><span data-i18n="verdict.again"></span></button>
               <button class="stone-button stone-button--quiet" type="button" data-panel="punishments"><span data-i18n="verdict.all"></span></button>
             </div>
           </div>

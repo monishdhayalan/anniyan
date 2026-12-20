@@ -1,7 +1,8 @@
 import { gsap } from 'gsap';
 import { go, register } from '../router';
 import { isPortrait, setBackdrop } from '../stage';
-import { getLang, onLangChange } from '../i18n/i18n';
+import { getLang, onLangChange, t } from '../i18n/i18n';
+import { drawVerdictImage } from '../share/verdictImage';
 import { bell, impact, thunder } from '../fx/audio';
 import { setEmbers } from '../fx/embers';
 import { batSwarm, startWanderingBats, stopWanderingBats } from '../fx/bats';
@@ -133,7 +134,10 @@ register('verdict', {
     gsap.set(screen, { opacity: 1 });
     setBackdrop('/assets/hell-realm-small.webp');
     setEmbers(35);
+    shareState('verdict.share');
     run(current);
+    // draw the share image while the tablet rises, so it is ready when tapped
+    gsap.delayedCall(4, () => void verdictImage()?.catch(() => undefined));
   },
   leave() {
     main?.kill();
@@ -153,4 +157,86 @@ tablet.querySelector('[data-action="again"]')!.addEventListener('click', () => {
 
 onLangChange(() => {
   if (current && !screen.hidden) fill(current, false);
+});
+
+// Share the verdict as an image: the phone's share sheet where it can take files,
+// otherwise (desktops, older browsers) the image is downloaded. The image is drawn as soon
+// as the tablet appears, so a tap can open the share sheet at once (iOS refuses a share
+// that starts long after the tap).
+type ShareKey = 'verdict.share' | 'verdict.sharing' | 'verdict.saved' | 'verdict.shared' | 'verdict.shareFailed';
+const shareBtn = tablet.querySelector<HTMLButtonElement>('[data-action="share"]')!;
+const shareLabel = shareBtn.querySelector('span')!;
+const shareStatus = tablet.querySelector<HTMLElement>('[data-share-status]')!;
+let shareKey: ShareKey = 'verdict.share';
+let shareReset = 0;
+let sharing = false;
+let prepared: { key: string; blob: Promise<Blob> } | null = null;
+
+function shareState(key: ShareKey): void {
+  window.clearTimeout(shareReset);
+  shareKey = key;
+  shareLabel.textContent = t(key);
+  shareStatus.textContent = key === 'verdict.share' ? '' : t(key);
+  if (key !== 'verdict.share' && key !== 'verdict.sharing') shareReset = window.setTimeout(() => shareState('verdict.share'), 3000);
+}
+
+/** The image for the verdict on screen, in the current language; drawn once and kept. */
+function verdictImage(): Promise<Blob> | null {
+  if (!current) return null;
+  const lang = getLang();
+  const key = `${current.complaint.caseNo}|${lang}`;
+  if (prepared?.key !== key) {
+    const blob = drawVerdictImage({ complaint: current.complaint, punishment: current.punishment, lang });
+    blob.catch(() => {
+      if (prepared?.key === key) prepared = null; // try again on the next press
+    });
+    prepared = { key, blob };
+  }
+  return prepared.blob;
+}
+
+shareBtn.addEventListener('click', async () => {
+  if (!current || sharing) return;
+  const d = current;
+  const lang = getLang();
+  // aria-disabled instead of disabled, so keyboard focus stays on the button
+  sharing = true;
+  shareBtn.setAttribute('aria-disabled', 'true');
+  shareState('verdict.sharing');
+  try {
+    const blob = await verdictImage()!;
+    const file = new File([blob], `anniyan-verdict-${d.complaint.caseNo}.jpg`, { type: 'image/jpeg' });
+    const text = t('verdict.shareText', lang).replace('{accused}', d.complaint.accused).replace('{punishment}', d.punishment.name[lang]);
+    const touch = matchMedia('(pointer: coarse)').matches;
+    if (touch && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'ANNIYAN.COM', text });
+        shareState('verdict.shared');
+      } catch (e) {
+        // closing the share sheet is not a failure
+        if ((e as DOMException).name !== 'AbortError') throw e;
+        shareState('verdict.share');
+      }
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      bell();
+      shareState('verdict.saved');
+    }
+  } catch (e) {
+    console.error(e);
+    shareState('verdict.shareFailed');
+  } finally {
+    sharing = false;
+    shareBtn.removeAttribute('aria-disabled');
+  }
+});
+
+// the label is set here rather than by data-i18n, so a language switch keeps its state
+onLangChange(() => {
+  shareLabel.textContent = t(shareKey);
 });
