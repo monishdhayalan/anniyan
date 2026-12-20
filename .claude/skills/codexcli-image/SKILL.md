@@ -27,7 +27,7 @@ codex --version; codex login status
 ### 2) Pick the destination and names
 
 - If I named a place, use it.
-- If I didn't, use `E:\anniyan\Website\GeneratedImages\`. Raw Codex PNGs stay there as the masters; the website only uses optimised copies (WebP) under `public\assets\`, never the raw PNGs.
+- If I didn't, use `E:\anniyan\GeneratedImages\`. Raw Codex PNGs stay there as the masters; the website only uses optimised copies (WebP) under `public\assets\`, never the raw PNGs.
 - Pick short kebab-case filenames that aren't in the folder yet.
 
 Saving needs my OK. If my request already says to make, save or use the image, that counts as the OK. Otherwise ask first.
@@ -59,7 +59,7 @@ Output sizes seen: square 1254×1254, 16:9 1672×941.
 ### 4) Run it
 
 ```powershell
-& "E:\anniyan\Website\.claude\skills\codexcli-image\codex-image.ps1" `
+& "E:\anniyan\.claude\skills\codexcli-image\codex-image.ps1" `
   -Name cozy-cabin.png -Kind concept `
   -Prompt 'Generate an image: a cozy wooden cabin in a snowy pine forest at dusk, warm light in the windows, painterly style, square format.'
 ```
@@ -91,7 +91,7 @@ Decide per request:
 2. For textures and icons, also run the check. It prints size, power-of-two, alpha and seam numbers, and writes preview JPGs to `%TEMP%\texture-prep\`: a 2×2 tiled preview, and the image on a checkerboard when it has alpha. `Read` the previews.
 
    ```powershell
-   python -I "E:\anniyan\Website\.claude\skills\codexcli-image\texture-prep.py" check <png>
+   python -I "E:\anniyan\.claude\skills\codexcli-image\texture-prep.py" check <png>
    ```
 3. If something is wrong, edit the image (see "Change an image") rather than starting over.
 
@@ -102,7 +102,7 @@ Decide per request:
 **Seamless textures.** `check` gives a seam `verdict`: `clean` below 1.3, `borderline` from 1.3 to 2 (look at the tiled preview), and `visible seam` above 2. The score only means something for full-frame textures, because flat or transparent edges always score near 0. In testing, the model's own "seamless tileable" output scored 1.5, and the seam was barely visible. To make a texture truly seamless:
 
 ```powershell
-$tp = "E:\anniyan\Website\.claude\skills\codexcli-image\texture-prep.py"
+$tp = "E:\anniyan\.claude\skills\codexcli-image\texture-prep.py"
 python -I $tp offset mud.png -o mud-offset.png        # seams now meet in a cross in the middle
 & "...\codex-image.ps1" -Name mud-seamfix.png -Kind texture -Ref <dir>\mud-offset.png -Prompt 'Edit the attached image: it is a tiling ground texture that has been shifted by half, so a faint cross-shaped seam runs through the exact middle (one vertical line and one horizontal line through the centre). Repaint only a narrow band along that cross so the <material details> continue naturally across it with no visible line. Keep everything away from the cross unchanged: same content, colours, lighting, scale and framing. Square format, same size as the input.'
 python -I $tp merge mud-offset.png mud-seamfix.png -o mud-tile.png   # pastes only the repaired cross back
@@ -175,8 +175,8 @@ For a set of related sheets (several characters, one gang), make the first one, 
 Run different assets as PowerShell jobs in one tool call, at most 4 at a time:
 
 ```powershell
-$s   = "E:\anniyan\Website\.claude\skills\codexcli-image\codex-image.ps1"
-$dir = "E:\anniyan\Website\GeneratedImages"
+$s   = "E:\anniyan\.claude\skills\codexcli-image\codex-image.ps1"
+$dir = "E:\anniyan\GeneratedImages"
 $runs = @(
   @{ Name = @('mud-tile.png');  Kind = 'texture'; Ref = @(); Prompt = 'Generate an image: seamless tileable texture of ...' },
   @{ Name = @('boot-icon.png'); Kind = 'icon';    Ref = @(); Prompt = 'Generate an image: game UI inventory icon of ...' }

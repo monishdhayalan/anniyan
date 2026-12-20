@@ -41,4 +41,10 @@ Nothing else needs to change. Consider moving the sentencing in `src/judge.ts` t
 - The loader symbol and the bats are inline SVG, so they can be drawn and flapped in code.
 - The design system is in `.claude/skills/anniyan-design`.
 
+## Source material
+
+`source-material/` holds the original references the site was built from: the design skill as first
+supplied, the Codex handoff, the restored concept images (`output/`) and the reference screenshots
+(`ref/`). The site does not load anything from it.
+
 Sound is synthesised in the browser (`src/fx/audio.ts`); there are no audio files.

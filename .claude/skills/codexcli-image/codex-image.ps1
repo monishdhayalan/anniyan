@@ -20,7 +20,7 @@
 param(
   [Parameter(Mandatory)][string]$Prompt,
   [Parameter(Mandatory)][string[]]$Name,
-  [string]$Dir = "E:\anniyan\Website\GeneratedImages",
+  [string]$Dir = "E:\anniyan\GeneratedImages",
   [string[]]$Ref = @(),
   [string]$Resume = "",
   [string]$Kind = "image",
