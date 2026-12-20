@@ -5,6 +5,7 @@ import { t } from '../i18n/i18n';
 import { whoosh } from '../fx/audio';
 import { emberBurst, setEmbers } from '../fx/embers';
 import { flash, reducedMotion } from '../fx/motion';
+import { asset } from '../asset';
 
 /** The loading screen always holds for this long, even when everything is already cached;
  *  with its ~0.75 s exit the whole screen lasts about 2.7 s. */
@@ -24,14 +25,14 @@ const text = screen.querySelector<HTMLElement>('.loading-text')!;
 const navItems = Array.from(document.querySelectorAll<HTMLElement>('.court-nav li'));
 
 const PRELOAD = [
-  '/assets/talk-plate.webp',
-  '/assets/talk-plate-small.webp',
-  '/assets/reaper-pointing.webp',
-  '/assets/talkbox-frame.webp',
-  '/assets/hell-realm.webp',
-  '/assets/hell-realm-small.webp',
-  '/assets/stone-tablet.webp',
-  '/assets/fog.webp',
+  asset('talk-plate.webp'),
+  asset('talk-plate-small.webp'),
+  asset('reaper-pointing.webp'),
+  asset('talkbox-frame.webp'),
+  asset('hell-realm.webp'),
+  asset('hell-realm-small.webp'),
+  asset('stone-tablet.webp'),
+  asset('fog.webp'),
 ];
 
 function preload(): Promise<unknown> {
@@ -51,7 +52,7 @@ let lineTimer = 0;
 
 register('loading', {
   enter() {
-    setBackdrop('/assets/loading-plate-small.webp');
+    setBackdrop(asset('loading-plate-small.webp'));
     setEmbers(45);
     gsap.set(screen, { opacity: 1 });
 

@@ -9,6 +9,7 @@ import { cancelTypewriter, flash, onPointer, reducedMotion, shake, splitChars, t
 import { complaints } from '../api/complaints';
 import { judge } from '../judge';
 import type { VerdictData } from './verdict';
+import { asset } from '../asset';
 
 const screen = document.querySelector<HTMLElement>('.screen-talk')!;
 const plate = screen.querySelector<HTMLElement>('.talk-plate')!;
@@ -137,7 +138,7 @@ register('talk', {
     submit.disabled = false;
     gsap.set(screen, { opacity: 1, scale: 1, filter: 'none', x: 0, y: 0 });
     gsap.set([who, what], { clearProps: 'color,textShadow,transform' });
-    setBackdrop('/assets/talk-plate-small.webp');
+    setBackdrop(asset('talk-plate-small.webp'));
     setEmbers(55);
     const fresh = (data as { reset?: boolean } | undefined)?.reset;
     if (fresh) {

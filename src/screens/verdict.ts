@@ -9,6 +9,7 @@ import { batSwarm, startWanderingBats, stopWanderingBats } from '../fx/bats';
 import { cancelTypewriter, flash, onPointer, reducedMotion, shake, typewriter } from '../fx/motion';
 import type { Complaint } from '../api/complaints';
 import type { Punishment } from '../data/court';
+import { asset } from '../asset';
 
 export interface VerdictData {
   complaint: Complaint;
@@ -132,7 +133,7 @@ register('verdict', {
     leaving = false;
     current = data as VerdictData;
     gsap.set(screen, { opacity: 1 });
-    setBackdrop('/assets/hell-realm-small.webp');
+    setBackdrop(asset('hell-realm-small.webp'));
     setEmbers(35);
     shareState('verdict.share');
     run(current);

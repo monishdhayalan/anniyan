@@ -4,6 +4,7 @@ import { setBackdrop, toStage } from '../stage';
 import { startAudio, impact, whoosh } from '../fx/audio';
 import { emberBurst, setEmbers } from '../fx/embers';
 import { flash, onPointer, reducedMotion, shockwave } from '../fx/motion';
+import { asset } from '../asset';
 
 const screen = document.querySelector<HTMLElement>('.screen-wait')!;
 const plate = screen.querySelector<HTMLElement>('.wait-plate')!;
@@ -80,7 +81,7 @@ register('wait', {
     gsap.set(screen, { opacity: 1 });
     // only clear what the animations set: the plate's inline style holds its background image
     gsap.set([rider, logo, enter, plate], { clearProps: 'transform,opacity,filter,clipPath' });
-    setBackdrop('/assets/wait-plate-small.webp');
+    setBackdrop(asset('wait-plate-small.webp'));
     setEmbers(70);
     intro();
   },

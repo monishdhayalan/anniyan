@@ -7,6 +7,7 @@ import { t } from '../i18n/i18n';
 import type { Lang } from '../i18n/strings';
 import type { Complaint } from '../api/complaints';
 import type { Punishment } from '../data/court';
+import { asset } from '../asset';
 
 const W = 1080;
 const H = 1350;
@@ -87,9 +88,9 @@ export async function drawVerdictImage({ complaint, punishment, lang }: VerdictI
   const other: Lang = lang === 'en' ? 'ta' : 'en';
   const f = fonts(lang);
   const [realm, tablet, logo] = await Promise.all([
-    loadImage('/assets/hell-realm.webp'),
-    loadImage('/assets/stone-tablet.webp'),
-    loadImage('/assets/logo.webp'),
+    loadImage(asset('hell-realm.webp')),
+    loadImage(asset('stone-tablet.webp')),
+    loadImage(asset('logo.webp')),
     document.fonts.load(`700 80px ${f.display}`, punishment.name[lang]),
     document.fonts.load(`400 30px ${f.body}`, complaint.crime + complaint.accused),
     document.fonts.load(`italic 400 24px ${f.body}`, t('verdict.sealed', lang)),

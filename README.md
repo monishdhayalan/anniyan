@@ -11,6 +11,14 @@ npm run dev      # http://127.0.0.1:5173  (add #loading or #talk to open a scree
 npm run build    # production files in dist/
 ```
 
+## Hosting
+
+Every push to `main` builds the site and publishes it to GitHub Pages
+(`.github/workflows/deploy.yml`), at https://monishdhayalan.github.io/anniyan/.
+The workflow sets `BASE_PATH` to `/anniyan/`; locally and on a custom domain it is `/`.
+In code, reach files in `public/assets` through `asset()` from `src/asset.ts`, so they
+follow that base; paths in `index.html` and the CSS are rewritten by Vite.
+
 ## The four screens
 
 1. **Wait** (`src/screens/wait.ts`): the Reaper on his buffalo above the logo; waits for a click.
